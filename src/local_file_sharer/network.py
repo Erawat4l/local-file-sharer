@@ -291,7 +291,7 @@ def tailscale_disable() -> None:
 # ─────────────────────────────────────────────────────────────────────────────
 # Cloudflare Tunnel
 # ─────────────────────────────────────────────────────────────────────────────
-_TRYCLOUDFLARE_RE = re.compile(r"https://[a-z0-9-]+\.trycloudflare\.com")
+_TRYCLOUDFLARE_RE = re.compile(r"https://(?!api\.)[a-z0-9-]+\.trycloudflare\.com")
 
 
 @dataclass
@@ -359,7 +359,7 @@ def start_cloudflare_tunnel(port: int, *, timeout: float = 25.0) -> CloudflareTu
             continue
         buffer.append(line.rstrip())
         match = _TRYCLOUDFLARE_RE.search(line)
-        if match:
+        if match and "api.trycloudflare.com" not in match.group(0):
             tunnel.url = match.group(0)
             return tunnel
     # Timed out or exited — include the tail of the log in the error.
